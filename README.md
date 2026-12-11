@@ -4,7 +4,7 @@
 
 Never Pay Twice is an AI accounts-payable agent. It reads a vendor invoice and matches it against the purchase order and goods receipt. A fraud-analyst LLM then investigates the vendor graph. After a human approves, it pays the vendor, posts the ledger entry, emails the remittance and verifies the result. Every step is a durable [Diagrid](https://www.diagrid.io) workflow activity, so you can `kill -9` the agent anywhere and the **same run** resumes from saved state. That includes the worst moment: after the bank accepted the money, but before the step was checkpointed. Next to it runs a naive twin, the same agent without durability, which restarts from scratch and **pays the vendor twice**. Anyone in the room can crash both from their phone: scan the QR code and hit **BONK**.
 
-**🎬 Demo video:** [`video/never-pay-twice-demo.mp4`](video/never-pay-twice-demo.mp4) (2½ min, real run against Diagrid Cloud)
+**🎬 Demo video:** [`video/never-pay-twice-demo.mp4`](video/never-pay-twice-demo.mp4) (2 min 48 s, a real run against Diagrid Cloud with real `kill -9`s; narrated)
 
 ![Dashboard after a kill -9: five steps restored from Diagrid history, the payment re-running safely](docs/screenshots/04-restored-from-diagrid-history.png)
 
@@ -146,7 +146,7 @@ Activities have a `RetryPolicy` (exponential backoff) for transient bank or LLM 
 ```bash
 diagrid workflow archive export <run-id> --id ap-agent --project npt-signed --out receipt.json
 diagrid workflow archive verify receipt.json --project npt-signed
-# Archive verified · instance: inv-1042-4c56 · events: 51 · signatures: 17 · identity: verified
+# Archive verified · instance: inv-1042-b7ac · events: 51 · signatures: 17 · identity: verified
 ```
 
 The result appears as a verify check on the dashboard. For accounts payable this is the real prize: an auditor can check, offline, the exact sequence of steps that ran, including the crash and the single deduplicated payment. They don't have to trust our logs.

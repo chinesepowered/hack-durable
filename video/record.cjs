@@ -30,7 +30,7 @@ async function waitState(pred, timeoutMs, label) {
 async function tap(page, nameRe, fallback) {
   const btn = page.getByRole('button', { name: nameRe }).first();
   try {
-    await btn.waitFor({ state: 'visible', timeout: 4000 });
+    await btn.waitFor({ state: 'visible', timeout: 3000 });
     const b = await btn.boundingBox();
     if (b) {
       await page.evaluate(({ x, y }) => {
@@ -43,7 +43,7 @@ async function tap(page, nameRe, fallback) {
       }, { x: b.x + b.width / 2, y: b.y + b.height / 2 });
       await sleep(250);
     }
-    await btn.click();
+    await btn.click({ force: true, timeout: 2000 }); // the BONK button pulses; don't wait for it to be 'stable'
     return true;
   } catch (e) {
     console.log('button not found, using API:', String(nameRe));

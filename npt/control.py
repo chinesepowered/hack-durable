@@ -244,18 +244,18 @@ def client() -> wf.DaprWorkflowClient:
     return _client
 
 
-def _graph_snapshot(invoice_id: str) -> dict:
+def _graph_snapshot(invoice_id: str, run_id: str) -> dict:
     rows = graph.read_only_query(
         GRAPH_DIR,
         """MATCH (i:Invoice {id: $id})
            OPTIONAL MATCH (i)-[:BILLS]->(po:PurchaseOrder)-[:FOR_VENDOR]->(v:Vendor)
            OPTIONAL MATCH (gr:GoodsReceipt)-[:RECEIVES]->(po)
            OPTIONAL MATCH (v)-[:PAYS_TO]->(b:BankAccount)
-           OPTIONAL MATCH (i)-[:PAID_BY]->(p:Payment)
+           OPTIONAL MATCH (i)-[:PAID_BY]->(p:Payment) WHERE p.idempotency_key STARTS WITH $run
            OPTIONAL MATCH (i)-[:DECIDED_BY]->(d:Decision)
            RETURN i.id AS inv, i.bank_account AS inv_acct, po.id AS po, v.name AS vendor, gr.id AS gr,
                   collect(DISTINCT b.id) AS accts, collect(DISTINCT p.id) AS pays, d.by AS approver""",
-        id=invoice_id,
+        id=invoice_id, run=run_id,
     )
     nodes, edges = {}, []
 
@@ -358,7 +358,7 @@ def poller() -> None:
                 if time.time() - last_graph > 2:
                     last_graph = time.time()
                     try:
-                        snap = _graph_snapshot(run["invoice_id"])
+                        snap = _graph_snapshot(run["invoice_id"], run["id"])
                         with LOCK:
                             S["graph"] = snap
                     except Exception:
