@@ -125,6 +125,26 @@
   </div>
 </section>
 
+<section class="slide" id="nasiko">
+  <h2>Multi-agent recovery, <span class="y">through Nasiko</span></h2>
+  <div class="proof">
+    <div class="check">
+      <h4>Live on Nasiko · run inv-1042-8de4</h4>
+      <div class="cue" data-cue="n1"><i>✓</i><span><b>Nasiko dispatched</b> "Pay invoice INV-1042" to our agent over A2A</span></div>
+      <div class="cue" data-cue="n2"><i>✓</i><span><b>Every model call</b> went through Nasiko's LLM router</span></div>
+      <div class="cue" data-cue="n3"><i>✓</i><span>Agent <b>killed mid-payment</b> while Nasiko's request waited</span></div>
+      <div class="cue" data-cue="n4"><i>✓</i><span><b>Same run recovered</b>, paid once, and Nasiko received the completed task</span></div>
+    </div>
+    <div class="check">
+      <h4>Rubric bonuses</h4>
+      <div class="cue" data-cue="n4"><i>✓</i><span><b>Pause and resume:</b> the run waits for Maya's approval event</span></div>
+      <div class="cue" data-cue="n4"><i>✓</i><span><b>Multi-agent recovery:</b> Nasiko waits while our agent is interrupted</span></div>
+      <div class="cue" data-cue="n4"><i>✓</i><span><b>Public repo</b> with run instructions</span></div>
+      <div class="mono cue" data-cue="n4" style="font-size:24px;display:block">Nasiko session ses_bc1b4049…</div>
+    </div>
+  </div>
+</section>
+
 <section class="slide" id="close">
   <h2>Same run. <span class="y">Paid once.</span> Verified.</h2>
   <table>

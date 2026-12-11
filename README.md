@@ -4,7 +4,7 @@
 
 Never Pay Twice is an AI accounts-payable agent. It reads a vendor invoice and matches it against the purchase order and goods receipt. A fraud-analyst LLM then investigates the vendor graph. After a human approves, it pays the vendor, posts the ledger entry, emails the remittance and verifies the result. Every step is a durable [Diagrid](https://www.diagrid.io) workflow activity, so you can `kill -9` the agent anywhere and the **same run** resumes from saved state. That includes the worst moment: after the bank accepted the money, but before the step was checkpointed. Next to it runs a naive twin, the same agent without durability, which restarts from scratch and **pays the vendor twice**. Anyone in the room can crash both from their phone: scan the QR code and hit **BONK**.
 
-**🎬 Demo video:** [`video/never-pay-twice-demo.mp4`](video/never-pay-twice-demo.mp4) (under 3 minutes, narrated and captioned: a real run on Diagrid Cloud, a real `kill -9` mid-payment)
+**🎬 Demo video:** [`video/never-pay-twice-demo.mp4`](video/never-pay-twice-demo.mp4) (3 min, narrated and captioned: a real run on Diagrid Cloud, a real `kill -9` mid-payment, and multi-agent recovery through Nasiko)
 
 **Quick start** (full instructions in [Run it](#run-it)):
 
@@ -80,6 +80,7 @@ A real signed receipt from the recorded run is in [`docs/receipts/`](docs/receip
 |---|---|
 | **Resilience:** interrupt after 2+ completed steps, resume the same run, finish correctly | `kill -9` lands after **5 completed steps**, inside the payment. The same Diagrid run ID resumes from history, and every verify check passes, including the signed history. |
 | **Bonus: pause and resume** | The run **pauses for Maya's approval**, an external event (`wait_for_external_event("approval")` in [`npt/workflow.py`](npt/workflow.py)), and the same run resumes when it arrives. The pause survives crashes too: Diagrid stores the event even while the worker is down. |
+| **Bonus: multi-agent recovery through Nasiko** | Nasiko dispatched run `inv-1042-8de4` to our agent over A2A and routed every model call through its LLM router. We killed our agent with `kill -9` mid-payment while Nasiko's request waited. The same Diagrid run recovered, paid once, and handed Nasiko the completed task (Nasiko session `ses_bc1b404952534955b465ac250346ac60`). |
 | **Bonus: public repo with run instructions** | This repository, with the quick start at the top and full steps in [Run it](#run-it). |
 | **Business value** | A named user, Maya, and the measured cost of one failed run: [Who it's for](#who-its-for). |
 
@@ -218,6 +219,8 @@ flowchart LR
 - **Read beside the writer.** The dashboard's graph panel opens the same store `read_only=True` while the worker holds the writer lock.
 
 ## Nasiko in detail
+
+**Demonstrated live:** Nasiko dispatched *"Pay invoice INV-1042"* to our agent over A2A (run `inv-1042-8de4`). Every model call went through Nasiko's LLM router. We killed the agent with `kill -9` during the payment while Nasiko's request was still waiting. The same Diagrid run recovered, paid once, and Nasiko received the completed task, with the Diagrid run ID as the A2A task ID, in Nasiko session `ses_bc1b404952534955b465ac250346ac60`.
 
 - **Registered agent and LLM config.** [`scripts/setup-nasiko.sh`](scripts/setup-nasiko.sh) registers `never-pay-twice` in Nasiko's agent registry and creates the LLM-router config `luna` (provider `openai`, model `gpt-6-luna`, key stored as an encrypted Nasiko secret), then attaches it to the agent (`nasiko llm-config attach never-pay-twice luna`). We did this on Nasiko Cloud.
 - **A2A agent.** The control plane serves an agent card at `/.well-known/agent-card.json` and an A2A JSON-RPC `message/send` endpoint at `/a2a`. Nasiko (or `nasiko chat`) can send *"Pay invoice INV-1042"*, and the agent replies when the durable run has finished, with the verify checks.

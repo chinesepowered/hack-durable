@@ -48,6 +48,10 @@
     "text": "And this isn't a mock-up. Diagrid's own CLI verifies the signed history of this exact run, so an auditor can check what happened, offline."
   },
   {
+    "id": "s115_nasiko",
+    "text": "It also runs under Nasiko. Nasiko dispatched an invoice to our agent and routed every model call. We killed the agent mid-payment while Nasiko waited, and the same run recovered and handed Nasiko the result: paid once."
+  },
+  {
     "id": "s12_close",
     "text": "Never Pay Twice. Durable on Diagrid, remembered in relate, governed by Nasiko. Because agents that move money should never pay twice."
   }
