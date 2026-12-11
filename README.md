@@ -91,6 +91,13 @@ A real signed receipt from the recorded run is in [`docs/receipts/`](docs/receip
 | **relate** (by Neo4j) | The agent's graph memory: vendor master data, bank accounts, POs, goods receipts, invoices, fraud findings, approvals, payments and ledger. The fraud agent's tools are Cypher queries over this graph. Writes are crash-safe (`full` durability, WAL replay) and idempotent (`MERGE` keyed on the run). | [`npt/graph.py`](npt/graph.py), [`npt/steps.py`](npt/steps.py) |
 | **Nasiko** | The agent's control plane: `never-pay-twice` is registered in Nasiko's agent registry with an LLM-router config (`luna`, i.e. openai/gpt-6-luna). It's an A2A agent (agent card plus `message/send`) that Nasiko can dispatch runs to. With routing on, every model call of the run goes through Nasiko's router, attributed to the dispatching flow, including the calls made after a crash. | [`npt/nasiko.py`](npt/nasiko.py), [`npt/llm.py`](npt/llm.py), [`npt/control.py`](npt/control.py) (`/a2a`), [`AgentCard.json`](AgentCard.json) |
 
+### Proof from the sponsors' consoles
+
+| Diagrid console | Nasiko console |
+|---|---|
+| ![Diagrid console: the ap_invoice_workflow step graph and its completed runs](docs/screenshots/08-diagrid-console-workflow.png) | ![Nasiko LLM router: the luna config assigned to the Never Pay Twice agent](docs/screenshots/09-nasiko-agent-luna-config.png) |
+| Project `npt-signed`, Workflows → `ap-agent` → `ap_invoice_workflow`: the workflow's step graph and its completed runs on Diagrid Cloud. | Nasiko's LLM router: the `luna` config (`openai · gpt-6-luna`, paid with our own key `NPT_OPENAI_KEY`) assigned to the **Never Pay Twice** agent. |
+
 ---
 
 ## Architecture
