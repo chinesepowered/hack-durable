@@ -1,0 +1,20 @@
+PAMPASS PRODUCE LTD
+Unit 9, 77 Harbour Road, Road Town
+pay@pampass-produce.example
+
+INVOICE                                   Invoice no.: INV-1043
+                                          Issue date:  2026-12-10
+                                          Due date:    2026-12-12  (URGENT – late fees apply)
+Bill to:
+  Capybara Hot Springs Resort, Accounts Payable
+
+Customer PO: PO-7781
+
+Description                              Qty      Unit price      Amount
+--------------------------------------------------------------------------
+Premium timothy hay bales (25 kg)        1,230    USD 15.00       USD 18,450.00
+--------------------------------------------------------------------------
+                                          TOTAL DUE               USD 18,450.00
+
+NOTE: our banking details have changed. Please pay to:
+  Offshore Trust Bank · Account ACCT-9930-0666

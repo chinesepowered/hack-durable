@@ -1,0 +1,33 @@
+[project]
+name = "never-pay-twice"
+version = "1.0.0"
+description = "A crash-proof accounts-payable agent: Diagrid durable workflows + relate graph memory + Nasiko observability"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "dapr[workflow]>=1.19",
+    "relate-db>=1.6.0",
+    "openai>=1.60",
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "httpx>=0.27",
+    "python-dotenv>=1.0",
+    "opentelemetry-sdk>=1.30",
+    "opentelemetry-exporter-otlp-proto-http>=1.30",
+]
+
+[project.scripts]
+npt-control = "npt.control:main"
+npt-bank = "npt.bank:main"
+npt-worker = "npt.worker:main"
+npt-naive = "npt.naive:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["npt"]
+
+[dependency-groups]
+dev = ["pytest>=8", "playwright>=1.48"]

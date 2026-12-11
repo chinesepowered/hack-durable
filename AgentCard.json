@@ -1,0 +1,8 @@
+{
+  "name": "never-pay-twice",
+  "display_name": "Never Pay Twice",
+  "description": "Crash-proof accounts-payable agent. Reads an invoice, runs a 3-way match and an LLM fraud check over a relate graph, waits for human approval, then pays the vendor exactly once. Every step is a durable Diagrid workflow activity: kill it at any point and the same run finishes.",
+  "version": "1.0.0",
+  "tags": ["accounts-payable", "payments", "durable", "diagrid", "relate"],
+  "skills": [{"id": "pay-invoice", "name": "Pay an invoice exactly once", "description": "Extract, match, fraud-check, approve, pay, post to ledger, send remittance, verify.", "tags": ["accounts-payable"], "examples": ["Pay invoice INV-1042"]}]
+}

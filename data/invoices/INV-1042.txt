@@ -1,0 +1,25 @@
+PAMPAS PRODUCE CO.
+Av. de los Carpinchos 1420, Corrientes, Argentina
+ap@pampasproduce.example  ·  Tax ID AR-30-71245581-9
+
+INVOICE                                   Invoice no.: INV-1042
+                                          Issue date:  2026-12-09
+                                          Due date:    2027-01-08
+Bill to:
+  Capybara Hot Springs Resort
+  Accounts Payable, 3-11 Onsen-dori, Beppu, Oita, Japan
+
+Customer PO: PO-7781        Goods receipt: GR-5521 (delivered 2026-12-08)
+
+Description                              Qty      Unit price      Amount
+--------------------------------------------------------------------------
+Premium timothy hay bales (25 kg)        1,230    USD 15.00       USD 18,450.00
+--------------------------------------------------------------------------
+                                          Subtotal                USD 18,450.00
+                                          Tax (exempt, export)    USD      0.00
+                                          TOTAL DUE               USD 18,450.00
+
+Pay by bank transfer to:
+  First Andean Bank · Account ACCT-0047-4821 · Pampas Produce Co.
+
+Thank you! Our capybaras approve of your hot springs.

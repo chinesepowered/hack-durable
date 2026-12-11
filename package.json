@@ -1,0 +1,12 @@
+{
+  "name": "never-pay-twice",
+  "private": true,
+  "description": "Crash-proof accounts-payable agent (Diagrid + relate + Nasiko). Python lives in npt/ (uv), the dashboard in apps/dashboard (pnpm).",
+  "scripts": {
+    "build": "pnpm -C apps/dashboard install --frozen-lockfile && pnpm -C apps/dashboard build",
+    "dev:dashboard": "pnpm -C apps/dashboard dev",
+    "start": "uv run npt-control",
+    "video": "uv run python video/tts.py && node video/record.cjs && uv run python video/mux.py"
+  },
+  "packageManager": "pnpm@10.28.0"
+}
