@@ -96,7 +96,7 @@ A real signed receipt from the recorded run is in [`docs/receipts/`](docs/receip
 | Diagrid console | Nasiko console |
 |---|---|
 | ![Diagrid console: the ap_invoice_workflow step graph and its completed runs](docs/screenshots/08-diagrid-console-workflow.png) | ![Nasiko LLM router: the luna config assigned to the Never Pay Twice agent](docs/screenshots/09-nasiko-agent-luna-config.png) |
-| Project `npt-signed`, Workflows → `ap-agent` → `ap_invoice_workflow`: the workflow's step graph and its completed runs on Diagrid Cloud. | Nasiko's LLM router: the `luna` config (`openai · gpt-6-luna`, paid with our own key `NPT_OPENAI_KEY`) assigned to the **Never Pay Twice** agent. |
+| Project `npt-signed`, Workflows → `ap-agent` → `ap_invoice_workflow`: the workflow's step graph and its completed runs on Diagrid Cloud. The top run, `inv-1042-bdcc`, is the one recorded in the demo video. | Nasiko's LLM router: the `luna` config (`openai · gpt-6-luna`, paid with our own key `NPT_OPENAI_KEY`) assigned to the **Never Pay Twice** agent. |
 
 ---
 
