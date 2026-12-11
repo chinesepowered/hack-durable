@@ -4,7 +4,9 @@
 
 Never Pay Twice is an AI accounts-payable agent. It reads a vendor invoice and matches it against the purchase order and goods receipt. A fraud-analyst LLM then investigates the vendor graph. After a human approves, it pays the vendor, posts the ledger entry, emails the remittance and verifies the result. Every step is a durable [Diagrid](https://www.diagrid.io) workflow activity, so you can `kill -9` the agent anywhere and the **same run** resumes from saved state. That includes the worst moment: after the bank accepted the money, but before the step was checkpointed. Next to it runs a naive twin, the same agent without durability, which restarts from scratch and **pays the vendor twice**. Anyone in the room can crash both from their phone: scan the QR code and hit **BONK**.
 
-**🎬 Demo video:** [`video/never-pay-twice-demo.mp4`](video/never-pay-twice-demo.mp4) (3 min, narrated and captioned: a real run on Diagrid Cloud, a real `kill -9` mid-payment, and multi-agent recovery through Nasiko)
+**🎬 Demo video: [youtube.com/watch?v=Mo2jEP3e-sA](https://www.youtube.com/watch?v=Mo2jEP3e-sA)** (3 min, narrated and captioned: a real run on Diagrid Cloud, a real `kill -9` mid-payment, and multi-agent recovery through Nasiko. Also in the repo as [`video/never-pay-twice-demo.mp4`](video/never-pay-twice-demo.mp4).)
+
+[![Watch the Never Pay Twice demo](docs/video-thumbnail.png)](https://www.youtube.com/watch?v=Mo2jEP3e-sA)
 
 **Quick start** (full instructions in [Run it](#run-it)):
 
@@ -52,7 +54,7 @@ Hardest of all: if a crash lands **after the bank accepted the payment but befor
 4. **Memory survives too.** Vendors, bank accounts, POs, receipts, findings, decisions, payments and ledger live in **relate**, an embedded graph database. Its write-ahead log replays after `kill -9`.
 5. **Humans stay in the loop durably.** Approval is a workflow external event. The run can wait for hours, survive crashes while it waits, and continue when the decision arrives.
 
-### The resilience demo (what the judges see)
+### The crash test, step by step
 
 | Moment | Durable agent (Diagrid) | Naive twin |
 |---|---|---|
@@ -74,14 +76,14 @@ A real signed receipt from the recorded run is in [`docs/receipts/`](docs/receip
 
 ---
 
-## Hackathon checklist
+## Project milestones met
 
-| Criterion | How we show it |
+| Milestone | How we show it |
 |---|---|
-| **Resilience:** interrupt after 2+ completed steps, resume the same run, finish correctly | `kill -9` lands after **5 completed steps**, inside the payment. The same Diagrid run ID resumes from history, and every verify check passes, including the signed history. |
-| **Bonus: pause and resume** | The run **pauses for Maya's approval**, an external event (`wait_for_external_event("approval")` in [`npt/workflow.py`](npt/workflow.py)), and the same run resumes when it arrives. The pause survives crashes too: Diagrid stores the event even while the worker is down. |
-| **Bonus: multi-agent recovery through Nasiko** | Nasiko dispatched run `inv-1042-8de4` to our agent over A2A and routed every model call through its LLM router. We killed our agent with `kill -9` mid-payment while Nasiko's request waited. The same Diagrid run recovered, paid once, and handed Nasiko the completed task (Nasiko session `ses_bc1b404952534955b465ac250346ac60`). |
-| **Bonus: public repo with run instructions** | This repository, with the quick start at the top and full steps in [Run it](#run-it). |
+| **Crash recovery:** interrupted after 2+ completed steps, the same run resumes and finishes correctly | `kill -9` lands after **5 completed steps**, inside the payment. The same Diagrid run ID resumes from history, and every verify check passes, including the signed history. |
+| **Pause and resume** | The run **pauses for Maya's approval**, an external event (`wait_for_external_event("approval")` in [`npt/workflow.py`](npt/workflow.py)), and the same run resumes when it arrives. The pause survives crashes too: Diagrid stores the event even while the worker is down. |
+| **Multi-agent recovery through Nasiko** | Nasiko dispatched run `inv-1042-8de4` to our agent over A2A and routed every model call through its LLM router. We killed our agent with `kill -9` mid-payment while Nasiko's request waited. The same Diagrid run recovered, paid once, and handed Nasiko the completed task (Nasiko session `ses_bc1b404952534955b465ac250346ac60`). |
+| **Public repo with run instructions** | This repository, with the quick start at the top and full steps in [Run it](#run-it). |
 | **Business value** | A named user, Maya, and the measured cost of one failed run: [Who it's for](#who-its-for). |
 
 ## Sponsors used
@@ -106,7 +108,7 @@ A real signed receipt from the recorded run is in [`docs/receipts/`](docs/receip
 ```mermaid
 flowchart LR
     subgraph People
-        J[Judges' phones<br/>/bonk page]
+        J[Audience phones<br/>/bonk page]
         D[Dashboard<br/>React + Vite]
     end
 
