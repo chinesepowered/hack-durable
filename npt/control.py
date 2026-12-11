@@ -12,6 +12,7 @@ import atexit
 import json
 import os
 import random
+import shutil
 import signal
 import socket
 import subprocess
@@ -19,6 +20,7 @@ import sys
 import threading
 import time
 import uuid
+from pathlib import Path
 
 import dapr.ext.workflow as wf
 import httpx
@@ -88,6 +90,19 @@ def _recount(agent: str) -> None:
 
 # ------------------------------------------------------------------ supervisor
 
+def hard_kill(proc: subprocess.Popen) -> None:
+    """kill -9 a child process. On Windows the venv's python.exe is a launcher that runs the real
+    interpreter as its own child, so kill the whole process tree, like SIGKILL would on Linux."""
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True)
+    else:
+        proc.kill()
+    try:
+        proc.wait(5)
+    except subprocess.TimeoutExpired:
+        pass
+
+
 class Worker:
     def __init__(self, name: str, module: str):
         self.name, self.module = name, module
@@ -110,8 +125,7 @@ class Worker:
 
     def kill(self) -> None:
         if self.alive():
-            os.kill(self.proc.pid, signal.SIGKILL)
-            self.proc.wait(5)
+            hard_kill(self.proc)
 
 
 WORKERS = {"durable": Worker("durable", "npt.worker"), "naive": Worker("naive", "npt.naive")}
@@ -224,9 +238,9 @@ def stop_children() -> None:
     for w in WORKERS.values():
         w.enabled = False
         if w.alive():
-            w.proc.terminate()
+            hard_kill(w.proc)
     if BANK and BANK.poll() is None:
-        BANK.terminate()
+        hard_kill(BANK)
 
 
 atexit.register(stop_children)
@@ -291,6 +305,18 @@ def _graph_snapshot(invoice_id: str, run_id: str) -> dict:
 RECEIPTS = RUNTIME_DIR / "receipts"
 
 
+def _diagrid_cli() -> str:
+    """The diagrid CLI: DIAGRID_CLI, then PATH, then the pnpm global bin on Windows."""
+    found = os.environ.get("DIAGRID_CLI") or shutil.which("diagrid")
+    if not found and os.name == "nt":
+        cand = Path(os.environ.get("LOCALAPPDATA", "")) / "pnpm" / "diagrid.cmd"
+        found = str(cand) if cand.exists() else None
+    return found or "diagrid"
+
+
+DIAGRID_CLI = _diagrid_cli()
+
+
 def export_receipt(run_id: str) -> None:
     """Export the finished run's signed Diagrid history and verify it: a tamper-evident receipt."""
     project = os.environ.get("DIAGRID_PROJECT", "npt-signed")
@@ -301,9 +327,9 @@ def export_receipt(run_id: str) -> None:
     detail = ""
     try:
         for _attempt in range(6):  # the last block is sealed shortly after completion
-            r = subprocess.run(["diagrid", "workflow", "archive", "export", run_id, "--id", app_id, "--project",
+            r = subprocess.run([DIAGRID_CLI, "workflow", "archive", "export", run_id, "--id", app_id, "--project",
                                 project, "--out", str(out)], capture_output=True, text=True, timeout=60)
-            v = subprocess.run(["diagrid", "workflow", "archive", "verify", str(out), "--project", project,
+            v = subprocess.run([DIAGRID_CLI, "workflow", "archive", "verify", str(out), "--project", project,
                                 "-o", "json"], capture_output=True, text=True, timeout=60)
             try:
                 res = json.loads(v.stdout or "{}")
