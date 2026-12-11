@@ -558,16 +558,22 @@ AGENT_CARD = {
 @app.get("/.well-known/agent-card.json")
 @app.get("/.well-known/agent.json")
 def agent_card() -> dict:
+    # Advertise the public URL (e.g. a tunnel) when there is one, so a platform such as Nasiko can
+    # reach the agent; otherwise the local one.
+    if PUBLIC_URL:
+        return {**AGENT_CARD, "url": PUBLIC_URL.rstrip("/") + "/a2a"}
     return AGENT_CARD
 
 
 @app.post("/a2a")
+@app.post("/")  # proxies (Nasiko's included) may forward A2A JSON-RPC to the agent's base URL
 def a2a(body: dict, request: Request) -> dict:
     """A2A JSON-RPC `message/send`: start a run and answer when the workflow finishes."""
     import re
 
     rid = body.get("id")
-    if body.get("method") not in ("message/send", "SendMessage"):
+    # Streaming variants are answered the same way, as one JSON reply when the run has finished.
+    if body.get("method") not in ("message/send", "SendMessage", "message/stream", "SendStreamingMessage"):
         return {"jsonrpc": "2.0", "id": rid, "error": {"code": -32601, "message": "method not found"}}
     msg = (body.get("params") or {}).get("message") or {}
     text = " ".join(p.get("text", "") for p in msg.get("parts") or [] if isinstance(p, dict))
@@ -586,8 +592,14 @@ def a2a(body: dict, request: Request) -> dict:
     lines += [("✔ " if c["ok"] else "✘ ") + c["label"] for c in ver.get("checks", [])]
     lines.append(f"Crashes survived: {S['durable']['worker']['restarts']}; Capybank payments: "
                  f"{len(S['bank']['durable']['payments'])}")
-    return {"jsonrpc": "2.0", "id": rid, "result": {"kind": "message", "messageId": uuid.uuid4().hex,
-                                                    "role": "agent", "parts": [{"kind": "text", "text": "\n".join(lines)}]}}
+    # A completed A2A task whose id is the Diagrid run id, so the caller's trace names the durable run.
+    state = "completed" if run.get("status") == "COMPLETED" else "failed"
+    return {"jsonrpc": "2.0", "id": rid, "result": {
+        "kind": "task", "id": run_id, "contextId": msg.get("contextId") or run_id,
+        "status": {"state": state},
+        "artifacts": [{"artifactId": f"{run_id}-result", "name": "payment-result",
+                       "parts": [{"kind": "text", "text": "\n".join(lines)}]}],
+    }}
 
 
 @app.post("/api/approve")
