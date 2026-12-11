@@ -1,46 +1,15 @@
 [
-  {
-    "id": "s01_title",
-    "text": "Meet Never Pay Twice: an AI accounts-payable agent you can kill at any moment, and it still pays every invoice exactly once."
-  },
-  {
-    "id": "s02_problem",
-    "text": "Agents crash. Deploys, out-of-memory kills, flaky networks. For a chatbot, a restart is annoying. For an agent that moves money, starting over means paying the vendor twice, sending duplicate emails, and paying for the same model tokens again."
-  },
-  {
-    "id": "s03_solution",
-    "text": "So we built it on Diagrid. Every step is a durable workflow activity, checkpointed before the next one starts. Its memory lives in relate, an embedded graph database that replays its write-ahead log after a crash. Every payment carries an idempotency key. And it's an A2A agent registered in Nasiko, so Nasiko can dispatch runs and attribute every model call to the same flow, even across a crash."
-  },
-  {
-    "id": "s04_start",
-    "text": "Let's run it. On the left, our durable agent. On the right, the exact same agent without durability, the way most agents are written today. Both process invoice ten forty-two: eighteen thousand dollars of hay for a capybara hot spring."
-  },
-  {
-    "id": "s05_work",
-    "text": "The model reads the invoice. A three-way match checks the purchase order and the goods receipt. Then a fraud-analyst agent queries the relate graph: look-alike vendors, who else is paid into this bank account, and other invoices on the same order."
-  },
-  {
-    "id": "s06_approve",
-    "text": "Payments need a human. The workflow simply waits for an approval event, and costs nothing while it waits. Approved."
-  },
-  {
-    "id": "s07_danger",
-    "text": "Now the worst possible moment. The bank has accepted the payment, but the step hasn't been checkpointed yet. This is exactly where crashes create double payments. Bonk!"
-  },
-  {
-    "id": "s08_crash",
-    "text": "Both agents were just killed with kill dash nine. Yuzu, our capybara, holds her breath. Three seconds later the workers restart. The durable agent reads its Diagrid history: five steps restored, not re-run, zero new tokens. Only the in-flight payment runs again, with the same idempotency key, so the bank returns the original payment instead of sending the money twice."
-  },
-  {
-    "id": "s09_done",
-    "text": "Ledger posted, remittance sent, and every check passes: exactly one payment, on the same Diagrid run it started with, plus a signed, tamper-evident history that an auditor can verify."
-  },
-  {
-    "id": "s10_naive",
-    "text": "The naive agent started over at step one. It paid for the same tokens again, and then it paid the vendor a second time: thirty-six thousand nine hundred dollars for an eighteen thousand dollar invoice."
-  },
-  {
-    "id": "s11_close",
-    "text": "Never Pay Twice. Durable steps on Diagrid, crash-safe memory in relate, and an agent that Nasiko can dispatch and govern. Scan the code and bonk it yourself. It'll be fine."
-  }
+  {"id": "c00_cold", "text": "This AI agent is about to be killed in the middle of an eighteen-thousand-dollar payment. Watch."},
+  {"id": "s01_title", "text": "This is Never Pay Twice: an accounts-payable agent you can crash at any moment, and it still pays every invoice exactly once."},
+  {"id": "s02_problem", "text": "AI agents are starting to move real money: invoices, refunds, payroll. But in production, agents crash. Deploys, out-of-memory kills, flaky networks. Most keep their progress in memory, so a crash means starting over. And for a payments agent, starting over means paying the vendor twice."},
+  {"id": "s03_solution", "text": "So every step of our agent is a durable Diagrid workflow activity, checkpointed in a signed, event-sourced history. Its memory, vendors, bank accounts and purchase orders, lives in a relate graph that survives kill dash nine. Every payment carries an idempotency key. And it's an A2A agent, registered in Nasiko with its own model routing."},
+  {"id": "s04_start", "text": "Here's a real run on Diagrid Cloud. On the left, our durable agent. On the right, the exact same agent without durability."},
+  {"id": "s05_work", "text": "It reads the invoice with GPT, matches it to the purchase order and the goods receipt, and a fraud-analyst agent queries the relate graph for look-alike vendors and shared bank accounts."},
+  {"id": "s06_approve", "text": "A human approves the payment. The workflow simply waits for that event. Approved."},
+  {"id": "s07_danger", "text": "Now, the worst possible moment. The bank has accepted the money, but the step hasn't been checkpointed yet. Bonk!"},
+  {"id": "s08_crash", "text": "Both agents are dead. Three seconds later, they restart. Ours reads its history from Diagrid: five steps restored, not re-run, zero new tokens. Only the in-flight payment runs again, with the same idempotency key, so the bank returns the original payment instead of sending the money twice."},
+  {"id": "s09_done", "text": "Same run, finished correctly: one payment, a balanced ledger, and a signed Diagrid history that proves it."},
+  {"id": "s10_naive", "text": "The naive agent started over. It re-spent its tokens, and paid the vendor twice: thirty-six thousand nine hundred dollars for one invoice."},
+  {"id": "s11_proof", "text": "And this isn't a mock-up. Diagrid's own CLI verifies the signed history of this exact run, so an auditor can check what happened, offline."},
+  {"id": "s12_close", "text": "Never Pay Twice. Durable on Diagrid, remembered in relate, governed by Nasiko. Because agents that move money should never pay twice."}
 ]

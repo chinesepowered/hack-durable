@@ -1208,20 +1208,20 @@ table.mini td.key {
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.28rem;
 }
 .checks li {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  font-size: 0.92rem;
-  line-height: 1.2;
+  gap: 0.55rem;
+  font-size: 0.84rem;
+  line-height: 1.15;
   animation: check-in 0.35s ease-out both;
 }
 .checks .mark {
   flex: none;
-  width: 1.75rem;
-  height: 1.75rem;
+  width: 1.45rem;
+  height: 1.45rem;
   border-radius: 50%;
   display: grid;
   place-items: center;
