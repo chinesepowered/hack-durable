@@ -314,7 +314,7 @@ def export_receipt(run_id: str) -> None:
                 n, sigs = res.get("eventCount"), res.get("signatureCount")
                 check["ok"] = True
                 if n:
-                    check["label"] = f"Signed Diagrid history verified: {n} events, {sigs} signatures (tamper-evident)"
+                    check["label"] = f"Signed Diagrid history verified ({n} events, {sigs} signatures)"
                 break
             time.sleep(5)
     except Exception as e:

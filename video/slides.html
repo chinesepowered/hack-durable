@@ -4,100 +4,128 @@
 <meta charset="utf-8" />
 <title>Never Pay Twice – slides</title>
 <style>
-  :root { --bg:#0b1324; --panel:#121d36; --ink:#eef2fb; --muted:#9aa8c7; --yuzu:#f5a524; --teal:#2ec4b6; --red:#ff5d5d; --green:#3ddc84; }
+  :root { --bg:#0b1324; --panel:#121d36; --ink:#eef2fb; --muted:#9aa8c7; --yuzu:#f5a524; --teal:#2ec4b6;
+          --red:#ff5d5d; --green:#3ddc84; --violet:#b48cff; --blue:#7fb2ff; }
   * { box-sizing: border-box; }
-  html, body { margin:0; height:100%; background:var(--bg); color:var(--ink);
-    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
-  .slide { display:none; position:absolute; inset:0; padding:90px 120px; }
-  .slide.on { display:flex; flex-direction:column; justify-content:center; animation: fade .5s ease; }
-  @keyframes fade { from { opacity:0; transform:translateY(12px);} to { opacity:1; transform:none; } }
-  h1 { font-size:104px; margin:0; letter-spacing:-2px; }
+  html, body { margin:0; height:100%; background:radial-gradient(1200px 700px at 70% -10%, #17264a 0%, var(--bg) 60%);
+    color:var(--ink); font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; overflow:hidden; }
+  .slide { display:none; position:absolute; inset:0; padding:80px 120px 150px; }
+  .slide.on { display:flex; flex-direction:column; justify-content:center; animation: fade .6s ease; }
+  @keyframes fade { from { opacity:0; transform:translateY(14px);} to { opacity:1; transform:none; } }
+  h1 { font-size:112px; margin:0; letter-spacing:-2.5px; line-height:1; }
   h1 .y { color:var(--yuzu); }
-  h2 { font-size:64px; margin:0 0 40px; letter-spacing:-1px; }
-  p.lead { font-size:40px; color:var(--muted); margin:24px 0 0; max-width:1400px; line-height:1.3; }
-  .row { display:flex; gap:48px; align-items:center; }
-  .cards { display:grid; grid-template-columns: repeat(3, 1fr); gap:32px; margin-top:24px; }
-  .card { background:var(--panel); border-radius:24px; padding:36px; font-size:30px; line-height:1.35; border:1px solid #1f2c4d; }
-  .card b { display:block; font-size:38px; margin-bottom:12px; }
-  .bad b { color:var(--red); } .good b { color:var(--green); }
-  .arch { display:grid; grid-template-columns: 1fr 1.25fr 1fr; gap:28px; align-items:stretch; margin-top:8px; }
-  .box { background:var(--panel); border:2px solid #24345c; border-radius:22px; padding:24px 26px; font-size:25px; line-height:1.35; }
-  .box h3 { margin:0 0 10px; font-size:31px; }
+  h2 { font-size:68px; margin:0 0 44px; letter-spacing:-1.5px; line-height:1.05; }
+  h2 .y { color:var(--yuzu); }
+  .lead { font-size:42px; color:var(--muted); margin:26px 0 0; line-height:1.3; }
+  .row { display:flex; gap:56px; align-items:center; }
+  .tags { margin-top:34px; }
+  .tag { display:inline-block; padding:10px 22px; border-radius:999px; background:#1b2a4d; color:var(--ink);
+         font-size:26px; margin:0 12px 12px 0; border:1px solid #2a3d6b; }
+  /* reveal-on-cue: the recorder adds .in when the narration reaches the element */
+  .cue { opacity:.0; transform: translateY(18px) scale(.98); transition: all .55s cubic-bezier(.2,.7,.2,1); }
+  .cue.in { opacity:1; transform:none; }
+  .beats { display:grid; grid-template-columns: repeat(3, 1fr); gap:34px; }
+  .beat { background:var(--panel); border:1px solid #22325a; border-radius:28px; padding:40px 38px 44px; min-height:330px; }
+  .beat .ico { font-size:74px; line-height:1; }
+  .beat b { display:block; font-size:44px; margin:22px 0 14px; letter-spacing:-.5px; }
+  .beat span { font-size:30px; color:var(--muted); line-height:1.35; }
+  .beat.hot { border-color: var(--red); box-shadow: 0 0 0 2px rgba(255,93,93,.25), 0 20px 60px rgba(255,93,93,.15); }
+  .beat.hot b { color: var(--red); }
+  .arch { display:grid; grid-template-columns: repeat(4, 1fr); gap:28px; }
+  .box { background:var(--panel); border:2px solid #24345c; border-radius:26px; padding:34px 30px 38px; min-height:400px; }
+  .box .who { font-size:24px; text-transform:uppercase; letter-spacing:2px; color:var(--muted); }
+  .box h3 { margin:10px 0 16px; font-size:40px; letter-spacing:-.5px; }
+  .box p { margin:0; font-size:28px; line-height:1.38; color:#d5dcef; }
   .box.diagrid { border-color: var(--teal); } .box.diagrid h3 { color: var(--teal); }
-  .box.relate h3 { color:#7fb2ff; } .box.relate { border-color:#3d6fd1; }
-  .box.nasiko h3 { color:#c79bff; } .box.nasiko { border-color:#7b4fd1; }
-  .box.bank h3 { color: var(--yuzu); } .box.bank { border-color: var(--yuzu); }
-  .stack { display:flex; flex-direction:column; gap:22px; }
-  .tag { display:inline-block; padding:6px 16px; border-radius:999px; background:#1b2a4d; color:var(--muted); font-size:22px; margin:6px 8px 0 0; }
-  table { border-collapse:collapse; font-size:34px; margin-top:12px; }
-  td, th { padding:14px 28px; border-bottom:1px solid #24345c; text-align:left; }
-  th { color:var(--muted); font-weight:600; font-size:26px; text-transform:uppercase; letter-spacing:1px; }
+  .box.relate { border-color:#3d6fd1; } .box.relate h3 { color: var(--blue); }
+  .box.bank { border-color: var(--yuzu); } .box.bank h3 { color: var(--yuzu); }
+  .box.nasiko { border-color:#7b4fd1; } .box.nasiko h3 { color: var(--violet); }
+  .proof { display:grid; grid-template-columns: 1.5fr 1fr; gap:40px; align-items:stretch; }
+  .term { background:#060b16; border:1px solid #23345d; border-radius:22px; padding:0; overflow:hidden;
+          font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .term .bar { background:#111b33; padding:14px 20px; display:flex; gap:10px; }
+  .term .bar i { width:16px; height:16px; border-radius:50%; background:#ff5f57; display:inline-block; }
+  .term .bar i:nth-child(2) { background:#febc2e; } .term .bar i:nth-child(3) { background:#28c840; }
+  .term pre { margin:0; padding:28px 32px 34px; font-size:25px; line-height:1.5; color:#d7e0f5; white-space:pre; }
+  .term .cmd { color:var(--yuzu); } .term .ok { color:var(--green); font-weight:700; }
+  .check { background:var(--panel); border:1px solid #22325a; border-radius:22px; padding:34px 36px; }
+  .check h4 { margin:0 0 22px; font-size:30px; color:var(--muted); text-transform:uppercase; letter-spacing:2px; }
+  .check div { font-size:34px; line-height:1.35; margin:0 0 26px; display:grid; grid-template-columns:50px 1fr; }
+  .check div i { color:var(--green); font-weight:900; font-style:normal; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--yuzu); white-space:nowrap; }
+  table { border-collapse:collapse; font-size:36px; }
+  td, th { padding:16px 34px; border-bottom:1px solid #24345c; text-align:left; }
+  th { color:var(--muted); font-weight:600; font-size:26px; text-transform:uppercase; letter-spacing:1.5px; }
   .ok { color:var(--green); font-weight:700; } .no { color:var(--red); font-weight:700; }
-  .foot { position:absolute; bottom:46px; left:120px; right:120px; display:flex; justify-content:space-between; color:var(--muted); font-size:26px; }
-  .sponsors span { margin-left:28px; color:var(--ink); font-weight:600; }
+  .foot { position:absolute; bottom:150px; left:120px; right:120px; display:flex; justify-content:space-between; align-items:center; color:var(--muted); font-size:28px; }
+  .sponsors span { margin-left:30px; color:var(--ink); font-weight:700; font-size:34px; }
+  .capy { filter: drop-shadow(0 20px 40px rgba(0,0,0,.4)); }
 </style>
 </head>
 <body>
 
 <section class="slide" id="title">
   <div class="row">
-    <svg width="380" height="380" viewBox="0 0 200 200" aria-hidden="true">
-      <circle cx="100" cy="30" r="13" fill="#f5a524"/><circle cx="86" cy="47" r="13" fill="#f7b545"/><circle cx="114" cy="47" r="13" fill="#f5a524"/>
-      <ellipse cx="100" cy="135" rx="72" ry="44" fill="#a0673a"/>
-      <ellipse cx="100" cy="92" rx="50" ry="38" fill="#b57745"/>
-      <ellipse cx="66" cy="62" rx="9" ry="7" fill="#8a5530"/><ellipse cx="134" cy="62" rx="9" ry="7" fill="#8a5530"/>
-      <rect x="66" y="92" width="68" height="34" rx="17" fill="#8a5530"/>
-      <circle cx="84" cy="88" r="4.5" fill="#1b1b1b"/><circle cx="116" cy="88" r="4.5" fill="#1b1b1b"/>
-      <ellipse cx="100" cy="106" rx="9" ry="5" fill="#3b2516"/>
-      <path d="M40 168 Q100 196 160 168" stroke="#2ec4b6" stroke-width="7" fill="none" stroke-linecap="round" opacity=".7"/>
+    <svg class="capy" width="400" height="400" viewBox="0 0 200 200" aria-hidden="true">
+      <circle cx="100" cy="22" r="12" fill="#f7b545"/><circle cx="100" cy="40" r="13" fill="#f5a524"/><circle cx="100" cy="58" r="13" fill="#f7b545"/>
+      <ellipse cx="100" cy="140" rx="72" ry="42" fill="#a0673a"/>
+      <ellipse cx="100" cy="100" rx="50" ry="36" fill="#b57745"/>
+      <ellipse cx="66" cy="72" rx="9" ry="7" fill="#8a5530"/><ellipse cx="134" cy="72" rx="9" ry="7" fill="#8a5530"/>
+      <rect x="66" y="100" width="68" height="32" rx="16" fill="#8a5530"/>
+      <circle cx="84" cy="95" r="4.5" fill="#1b1b1b"/><circle cx="116" cy="95" r="4.5" fill="#1b1b1b"/>
+      <ellipse cx="100" cy="113" rx="9" ry="5" fill="#3b2516"/>
+      <path d="M34 176 Q100 200 166 176" stroke="#2ec4b6" stroke-width="7" fill="none" stroke-linecap="round" opacity=".7"/>
     </svg>
     <div>
       <h1>Never Pay <span class="y">Twice</span></h1>
       <p class="lead">The crash-proof accounts-payable agent.<br/>Kill it anytime. It pays every invoice exactly once.</p>
-      <div style="margin-top:28px"><span class="tag">Diagrid durable workflows</span><span class="tag">relate graph memory</span><span class="tag">Nasiko A2A agent</span></div>
+      <div class="tags"><span class="tag">Diagrid durable workflows</span><span class="tag">relate graph memory</span><span class="tag">Nasiko A2A agent</span></div>
     </div>
   </div>
 </section>
 
 <section class="slide" id="problem">
-  <h2>Agents crash. Money doesn't un-send.</h2>
-  <div class="cards">
-    <div class="card bad"><b>Double payments</b>A restart re-runs the payment step. The vendor gets paid twice.</div>
-    <div class="card bad"><b>Duplicate side effects</b>Emails, ledger entries and tickets are created again.</div>
-    <div class="card bad"><b>Re-spent tokens</b>Every LLM call before the crash is paid for a second time.</div>
+  <h2>Agents that move money <span class="y">can't just restart</span></h2>
+  <div class="beats">
+    <div class="beat cue" data-cue="money"><div class="ico">💸</div><b>Agents move real money</b><span>Invoices, refunds, payroll: AI is taking over the back office.</span></div>
+    <div class="beat cue" data-cue="crash"><div class="ico">💥</div><b>Agents crash</b><span>Deploys, out-of-memory kills, flaky networks. In production, every long run gets interrupted.</span></div>
+    <div class="beat hot cue" data-cue="twice"><div class="ico">🔁</div><b>Restart = pay twice</b><span>Progress lived in memory, so the agent starts over and pays the vendor again.</span></div>
   </div>
-  <p class="lead">Deploys, OOM kills, flaky networks: in production every long-running agent gets interrupted. Starting over is not an option when the agent moves money.</p>
 </section>
 
 <section class="slide" id="solution">
   <h2>Durable by design</h2>
   <div class="arch">
-    <div class="stack">
-      <div class="box"><h3>Dashboard + BONK</h3>Start a run, approve, and <b>kill -9</b> the agent from any phone.</div>
-      <div class="box"><h3>Control plane</h3>Supervises workers, restarts them like Kubernetes would.</div>
-    </div>
-    <div class="stack">
-      <div class="box diagrid"><h3>Diagrid workflow (the agent)</h3>9 steps = 9+ activities. Each result is checkpointed in Diagrid's signed, event-sourced history. After a crash: replay, don't re-run.<br/><span class="tag">ingest</span><span class="tag">LLM extract</span><span class="tag">3-way match</span><span class="tag">LLM fraud agent</span><span class="tag">approval event</span><span class="tag">pay</span><span class="tag">ledger</span><span class="tag">remit</span><span class="tag">verify</span></div>
-      <div class="box bank"><h3>Capybank (sandbox bank)</h3>Idempotency-Key = run id + step: a retried payment returns the original.</div>
-    </div>
-    <div class="stack">
-      <div class="box relate"><h3>relate graph memory</h3>Vendors, bank accounts, POs, receipts, findings, ledger. Embedded Cypher, WAL replay after kill -9.</div>
-      <div class="box nasiko"><h3>Nasiko</h3>A2A agent in Nasiko's registry with an LLM-router config. The flow's traceparent is stored in the workflow, so a resumed run stays one trace.</div>
+    <div class="box diagrid cue" data-cue="diagrid"><div class="who">Diagrid</div><h3>Every step is durable</h3><p>Each step is a workflow activity, checkpointed in a <b>signed, event-sourced history</b>. After a crash: replay, don't re-run.</p></div>
+    <div class="box relate cue" data-cue="relate"><div class="who">relate</div><h3>Memory that survives</h3><p>Vendors, bank accounts, POs and the ledger in an embedded <b>graph</b>. Its WAL replays after <b>kill -9</b>.</p></div>
+    <div class="box bank cue" data-cue="key"><div class="who">Side effects</div><h3>Retry-safe payments</h3><p>Every payment carries an <b>idempotency key</b> from the run ID. A retried step returns the original payment.</p></div>
+    <div class="box nasiko cue" data-cue="nasiko"><div class="who">Nasiko</div><h3>A governed agent</h3><p>An <b>A2A agent</b> registered in Nasiko, with its own LLM-router config for model routing and cost.</p></div>
+  </div>
+</section>
+
+<section class="slide" id="proof">
+  <h2>Proof, from <span class="y">Diagrid's own CLI</span></h2>
+  <div class="proof">
+    <div class="term"><div class="bar"><i></i><i></i><i></i></div><pre id="proof-term"></pre></div>
+    <div class="check">
+      <h4>The resilience test</h4>
+      <div class="cue" data-cue="c1"><i>✓</i><span>Interrupted live with <b>kill -9</b> after <b>5 completed steps</b></span></div>
+      <div class="cue" data-cue="c2"><i>✓</i><span>Resumed the <b>same run</b> <span class="mono" id="proof-run"></span> from saved state</span></div>
+      <div class="cue" data-cue="c3"><i>✓</i><span>Finished correctly: <b>1 payment</b>, ledger balanced, history verified</span></div>
     </div>
   </div>
 </section>
 
 <section class="slide" id="close">
-  <h2>Same run. Paid once. Verified.</h2>
+  <h2>Same run. <span class="y">Paid once.</span> Verified.</h2>
   <table>
     <tr><th></th><th>Durable agent</th><th>Naive agent</th></tr>
-    <tr><td>Steps redone after kill -9</td><td class="ok">0 (replayed from history)</td><td class="no">all of them</td></tr>
-    <tr><td>Vendor payments</td><td class="ok">1</td><td class="no">2 (double paid)</td></tr>
+    <tr><td>Steps redone after kill -9</td><td class="ok">0 · replayed from history</td><td class="no">all of them</td></tr>
+    <tr><td>Vendor payments</td><td class="ok">1</td><td class="no">2 · double paid</td></tr>
     <tr><td>LLM tokens re-spent</td><td class="ok">0</td><td class="no">every one</td></tr>
-    <tr><td>Verification</td><td class="ok">all checks pass</td><td class="no">fails</td></tr>
-    <tr><td>Audit trail</td><td class="ok">signed Diagrid history, verified</td><td class="no">none</td></tr>
+    <tr><td>Audit trail</td><td class="ok">signed history, verified</td><td class="no">none</td></tr>
   </table>
-  <div class="foot"><div>Never Pay Twice · bonk it yourself</div><div class="sponsors">Built with<span>Diagrid</span><span>relate</span><span>Nasiko</span></div></div>
+  <div class="foot"><div>Never Pay Twice · the crash-proof AP agent</div><div class="sponsors">Built with<span>Diagrid</span><span>relate</span><span>Nasiko</span></div></div>
 </section>
 
 <script>
@@ -106,6 +134,8 @@
     document.querySelectorAll(".slide").forEach(s => s.classList.toggle("on", s.id === id));
   }
   addEventListener("hashchange", show); show();
+  // cue(name): reveal elements tagged data-cue=name (called by the recorder in sync with the narration)
+  window.cue = (name) => document.querySelectorAll(`[data-cue="${name}"]`).forEach(e => e.classList.add("in"));
 </script>
 </body>
 </html>
