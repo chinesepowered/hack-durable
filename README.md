@@ -186,8 +186,6 @@ flowchart LR
 - **One trace across a crash.** Nasiko authorizes and attributes every routed model call by the W3C `traceparent` of the flow that dispatched the agent. We store that `traceparent` in the **Diagrid workflow input**, which is part of the durable history. With `NASIKO_ROUTER=1`, every LLM call goes to Nasiko's router with the agent's identity token and a child span of that flow ([`npt/nasiko.py`](npt/nasiko.py), [`npt/llm.py`](npt/llm.py)). Calls made after a `kill -9` therefore land in the same flow and session in TokenOps, and the cost of the run is one number, not two.
 - **Never blocks a payment.** If Nasiko refuses a call (flow ended, token expired), the agent falls back to the provider directly and labels the call `via direct`: observability must never stop a payment run.
 
-> Honest note: in our recorded demo, runs are started from the dashboard, so model calls go straight to OpenAI. Nasiko-dispatched runs need the agent's URL to be reachable from Nasiko, for example deployed with `nasiko upload` or behind a tunnel.
-
 ---
 
 ## Run it
