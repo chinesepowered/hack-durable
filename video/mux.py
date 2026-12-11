@@ -28,6 +28,10 @@ DISPLAY = {  # spoken form -> on-screen form
     "kill dash nine": "kill -9",
     "eighteen-thousand-dollar": "$18,450",
     "thirty-six thousand nine hundred dollars": "$36,900",
+    "over eighteen thousand dollars": "over $18,000",
+    "fifty-four thousand dollars": "$54,000",
+    "three thousand vendor invoices": "3,000 vendor invoices",
+    "one crash per thousand runs": "1 crash per 1,000 runs",
 }
 
 

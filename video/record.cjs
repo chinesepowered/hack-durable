@@ -126,6 +126,21 @@ async function tap(page, nameRe, fallback) {
     return false;
   }
 }
+// Show the tap ripple on a button without clicking it (the action goes through the API instead).
+async function ripple(page, nameRe) {
+  try {
+    const b = await page.getByRole('button', { name: nameRe }).first().boundingBox();
+    if (b) await page.evaluate(({ x, y }) => {
+      const d = document.createElement('div');
+      d.style.cssText = `position:fixed;left:${x - 46}px;top:${y - 46}px;width:92px;height:92px;border-radius:50%;` +
+        'border:7px solid #f5a524;pointer-events:none;z-index:99999;transition:all .7s ease-out;opacity:1';
+      document.body.appendChild(d);
+      requestAnimationFrame(() => { d.style.transform = 'scale(2.3)'; d.style.opacity = '0'; });
+      setTimeout(() => d.remove(), 900);
+    }, { x: b.x + b.width / 2, y: b.y + b.height / 2 });
+    await sleep(250);
+  } catch (e) {}
+}
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 (async () => {
@@ -141,7 +156,7 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, 
   // ---------------------------------------------------------------- pitch
   await page.goto(slides + '#title'); mark('s01_title'); await sleep((dur.s01_title + 0.6) * 1000);
   await page.evaluate(() => (location.hash = '#problem')); mark('s02_problem');
-  await cueAt(page, 's02_problem', [['money', 'move real money'], ['crash', 'agents crash'], ['twice', 'starting over means']]);
+  await cueAt(page, 's02_problem', [['crash', 'agents crash'], ['twice', 'paying the vendor twice'], ['cost', 'one failed run'], ['scale', 'one crash per thousand']]);
   await sleep((dur.s02_problem + 0.7) * 1000);
   await page.evaluate(() => (location.hash = '#solution')); mark('s03_solution');
   await cueAt(page, 's03_solution', [['diagrid', 'durable Diagrid'], ['relate', 'relate graph'], ['key', 'idempotency key'], ['nasiko', 'registered in Nasiko']]);
@@ -163,10 +178,12 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, 
   await page.screenshot({ path: path.join(SHOTS, '01-waiting-for-approval.png') });
 
   mark('s06_approve');
-  await label(page, '🙋 Human approval: the workflow just waits');
-  await sleep(Math.max(0, dur.s06_approve - 1.2) * 1000);
-  await tap(page, /approve/i, () => api('/api/approve', { approved: true, by: 'Nick (AP lead)' }));
-  await sleep(700);
+  await label(page, "⏸ Run paused: waiting for Maya's approval (external event)");
+  await sleep(Math.max(0, dur.s06_approve - 2.6) * 1000);
+  await ripple(page, /approve/i);
+  await api('/api/approve', { approved: true, by: 'Maya (AP lead)' });
+  await label(page, '▶ Approval event arrived: the same run resumes', 'green');
+  await sleep(2400);
   await zoom(page, null);
 
   await waitState((s) => s.danger_zone && s.danger_zone.active, 90000, 'danger zone');

@@ -4,11 +4,33 @@
 
 Never Pay Twice is an AI accounts-payable agent. It reads a vendor invoice and matches it against the purchase order and goods receipt. A fraud-analyst LLM then investigates the vendor graph. After a human approves, it pays the vendor, posts the ledger entry, emails the remittance and verifies the result. Every step is a durable [Diagrid](https://www.diagrid.io) workflow activity, so you can `kill -9` the agent anywhere and the **same run** resumes from saved state. That includes the worst moment: after the bank accepted the money, but before the step was checkpointed. Next to it runs a naive twin, the same agent without durability, which restarts from scratch and **pays the vendor twice**. Anyone in the room can crash both from their phone: scan the QR code and hit **BONK**.
 
-**🎬 Demo video:** [`video/never-pay-twice-demo.mp4`](video/never-pay-twice-demo.mp4) (2 min 38 s, narrated and captioned: a real run on Diagrid Cloud, a real `kill -9` mid-payment)
+**🎬 Demo video:** [`video/never-pay-twice-demo.mp4`](video/never-pay-twice-demo.mp4) (under 3 minutes, narrated and captioned: a real run on Diagrid Cloud, a real `kill -9` mid-payment)
+
+**Quick start** (full instructions in [Run it](#run-it)):
+
+```bash
+cp .env.example .env && ./scripts/setup-diagrid.sh >> .env   # add your OpenAI key to .env
+uv sync && pnpm build && uv run npt-control                   # open http://localhost:8000
+```
 
 ![Dashboard after a kill -9: five steps restored from Diagrid history, the payment re-running safely](docs/screenshots/04-restored-from-diagrid-history.png)
 
 ---
+
+## Who it's for
+
+**Maya runs accounts payable at a resort group.** Her team pays about 3,000 vendor invoices a month, and she wants an AI agent to do it end to end: read the invoice, match it, check it for fraud, get her approval, pay, and reconcile. What stops her is trust. If the agent crashes at the wrong second, it pays a vendor twice.
+
+**What one failed run costs:**
+
+| | Cost of a crash in the payment window (measured in our demo) |
+|---|---|
+| 💸 Money | The whole invoice is paid twice: **$18,450** for one $18,450 invoice. Getting it back depends on the vendor. |
+| ⏱️ Time | Hours of clawback work: contact the vendor, reverse the payment, re-reconcile the ledger. The agent also redoes every step and re-spends its LLM tokens (2,082 extra tokens in our run). |
+| ⚖️ Risk | An audit finding, with no reliable record of what the agent actually did. |
+| 📈 At scale | At just **1 crash per 1,000 runs**, 3,000 invoices a month averaging about $18k put **about $54,000 a month** at risk of double payment. |
+
+Never Pay Twice makes that number zero: the same run always finishes, and a payment is never sent twice.
 
 ## The problem
 
@@ -51,6 +73,15 @@ You can bonk it **any number of times, at any step**, including while it waits f
 A real signed receipt from the recorded run is in [`docs/receipts/`](docs/receipts/). Check it yourself with `diagrid workflow archive print <file>`.
 
 ---
+
+## Hackathon checklist
+
+| Criterion | How we show it |
+|---|---|
+| **Resilience:** interrupt after 2+ completed steps, resume the same run, finish correctly | `kill -9` lands after **5 completed steps**, inside the payment. The same Diagrid run ID resumes from history, and every verify check passes, including the signed history. |
+| **Bonus: pause and resume** | The run **pauses for Maya's approval**, an external event (`wait_for_external_event("approval")` in [`npt/workflow.py`](npt/workflow.py)), and the same run resumes when it arrives. The pause survives crashes too: Diagrid stores the event even while the worker is down. |
+| **Bonus: public repo with run instructions** | This repository, with the quick start at the top and full steps in [Run it](#run-it). |
+| **Business value** | A named user, Maya, and the measured cost of one failed run: [Who it's for](#who-its-for). |
 
 ## Sponsors used
 
@@ -146,7 +177,7 @@ Activities have a `RetryPolicy` (exponential backoff) for transient bank or LLM 
 ```bash
 diagrid workflow archive export <run-id> --id ap-agent --project npt-signed --out receipt.json
 diagrid workflow archive verify receipt.json --project npt-signed
-# Archive verified · instance: inv-1042-6a79 · events: 51 · signatures: 17 · identity: verified
+# Archive verified · instance: inv-1042-bdcc · events: 51 · signatures: 17 · identity: verified
 ```
 
 The result appears as a verify check on the dashboard. For accounts payable this is the real prize: an auditor can check, offline, the exact sequence of steps that ran, including the crash and the single deduplicated payment. They don't have to trust our logs.

@@ -29,6 +29,13 @@
   .beat .ico { font-size:74px; line-height:1; }
   .beat b { display:block; font-size:44px; margin:22px 0 14px; letter-spacing:-.5px; }
   .beat span { font-size:30px; color:var(--muted); line-height:1.35; }
+  .persona { display:flex; gap:24px; align-items:center; margin:-14px 0 34px; font-size:36px; }
+  .persona .avatar { font-size:76px; line-height:1; }
+  .persona span { color:var(--muted); font-size:30px; }
+  .beat em, .stat em { color:var(--red); font-style:normal; font-weight:800; }
+  .stat { margin-top:30px; font-size:38px; background:#1a1022; border:2px solid rgba(255,93,93,.55); border-radius:22px; padding:22px 32px; }
+  .stat small { color:var(--muted); font-size:26px; margin-left:10px; }
+  .beat { min-height:270px; }
   .beat.hot { border-color: var(--red); box-shadow: 0 0 0 2px rgba(255,93,93,.25), 0 20px 60px rgba(255,93,93,.15); }
   .beat.hot b { color: var(--red); }
   .arch { display:grid; grid-template-columns: repeat(4, 1fr); gap:28px; }
@@ -86,11 +93,13 @@
 
 <section class="slide" id="problem">
   <h2>Agents that move money <span class="y">can't just restart</span></h2>
+  <div class="persona"><span class="avatar">👩‍💼</span><div><b>Maya</b>, accounts-payable lead at a resort group<br/><span>3,000 vendor invoices a month · wants an AI agent to pay them</span></div></div>
   <div class="beats">
-    <div class="beat cue" data-cue="money"><div class="ico">💸</div><b>Agents move real money</b><span>Invoices, refunds, payroll: AI is taking over the back office.</span></div>
-    <div class="beat cue" data-cue="crash"><div class="ico">💥</div><b>Agents crash</b><span>Deploys, out-of-memory kills, flaky networks. In production, every long run gets interrupted.</span></div>
-    <div class="beat hot cue" data-cue="twice"><div class="ico">🔁</div><b>Restart = pay twice</b><span>Progress lived in memory, so the agent starts over and pays the vendor again.</span></div>
+    <div class="beat cue" data-cue="crash"><div class="ico">💥</div><b>Agents crash</b><span>Deploys, out-of-memory kills, flaky networks. Every long run gets interrupted.</span></div>
+    <div class="beat cue" data-cue="twice"><div class="ico">🔁</div><b>Restart = pay twice</b><span>Progress lived in memory, so the agent starts over and pays the vendor again.</span></div>
+    <div class="beat hot cue" data-cue="cost"><div class="ico">🧾</div><b>One failed run</b><span><em>$18,450</em> paid twice · hours of clawback work · an audit finding</span></div>
   </div>
+  <div class="stat cue" data-cue="scale">At just <b>1 crash per 1,000 runs</b>: <em>≈ $54,000 a month</em> paid twice <small>(3,000 invoices × ~$18k)</small></div>
 </section>
 
 <section class="slide" id="solution">
